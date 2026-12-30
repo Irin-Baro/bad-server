@@ -2,12 +2,17 @@ import { Joi, celebrate } from 'celebrate'
 import { StatusType } from '../models/order'
 import { Role } from '../models/user'
 
+const MAX_LIMIT = 50
+
 const number = () => Joi.number().min(0).empty('')
 const date = () => Joi.date().iso().empty('')
 
 const listQuery = {
     page: Joi.number().integer().min(1),
-    limit: Joi.number().integer().min(1),
+    limit: Joi.number()
+        .integer()
+        .min(1)
+        .custom((value) => Math.min(value, MAX_LIMIT)),
     search: Joi.string().max(100).allow(''),
 }
 
@@ -15,7 +20,7 @@ const sortOrder = Joi.string().valid('asc', 'desc')
 
 const userFields = {
     name: Joi.string().min(2).max(30),
-    email: Joi.string().email(),
+    email: Joi.string().max(254).email(),
     phone: Joi.string().max(20),
 }
 
