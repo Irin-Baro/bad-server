@@ -1,8 +1,10 @@
 import { Joi, celebrate } from 'celebrate'
 import { Types } from 'mongoose'
 
-// eslint-disable-next-line no-useless-escape
 export const phoneRegExp = /^\+?\d[\d\s()-]{5,19}$/
+
+// Например, /images/name.png
+const imagePathRegExp = /^\/(?:[\w-]+\/)?[\w-]+\.\w{3,4}$/
 
 export enum PaymentType {
     Card = 'card',
@@ -61,8 +63,8 @@ export const validateProductBody = celebrate({
             'string.empty': 'Поле "title" должно быть заполнено',
         }),
         image: Joi.object().keys({
-            fileName: Joi.string().required(),
-            originalName: Joi.string().required(),
+            fileName: Joi.string().max(255).pattern(imagePathRegExp).required(),
+            originalName: Joi.string().max(255).required(),
         }),
         category: Joi.string().required().messages({
             'string.empty': 'Поле "category" должно быть заполнено',
@@ -81,8 +83,8 @@ export const validateProductUpdateBody = celebrate({
             'string.max': 'Максимальная длина поля "name" - 30',
         }),
         image: Joi.object().keys({
-            fileName: Joi.string().required(),
-            originalName: Joi.string().required(),
+            fileName: Joi.string().max(255).pattern(imagePathRegExp).required(),
+            originalName: Joi.string().max(255).required(),
         }),
         category: Joi.string(),
         description: Joi.string(),

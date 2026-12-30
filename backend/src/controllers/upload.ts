@@ -1,6 +1,8 @@
 import { NextFunction, Request, Response } from 'express'
+import { unlink } from 'fs/promises'
 import { constants } from 'http2'
 import BadRequestError from '../errors/bad-request-error'
+import isImage from '../utils/isImage'
 
 export const uploadFile = async (
     req: Request,
@@ -11,6 +13,10 @@ export const uploadFile = async (
         return next(new BadRequestError('Файл не загружен'))
     }
     try {
+        if (!(await isImage(req.file.path))) {
+            await unlink(req.file.path)
+            return next(new BadRequestError('Файл не является изображением'))
+        }
         const fileName = process.env.UPLOAD_PATH
             ? `/${process.env.UPLOAD_PATH}/${req.file.filename}`
             : `/${req.file?.filename}`
