@@ -1,8 +1,7 @@
 import { NextFunction, Request, Response } from 'express'
-import { FilterQuery } from 'mongoose'
 import NotFoundError from '../errors/not-found-error'
 import Order from '../models/order'
-import User, { IUser } from '../models/user'
+import User from '../models/user'
 import escapeRegExp from '../utils/escapeRegExp'
 
 // TODO: Добавить guard admin
@@ -30,7 +29,7 @@ export const getCustomers = async (
             search,
         } = req.query
 
-        const filters: FilterQuery<Partial<IUser>> = {}
+        const filters: Record<string, any> = {}
 
         if (registrationDateFrom) {
             filters.createdAt = {
@@ -184,7 +183,7 @@ export const updateCustomer = async (
             req.params.id,
             req.body,
             {
-                new: true,
+                returnDocument: 'after',
             }
         )
             .orFail(

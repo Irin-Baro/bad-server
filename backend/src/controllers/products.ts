@@ -110,7 +110,7 @@ const updateProduct = async (
                     image: req.body.image ? req.body.image : undefined,
                 },
             },
-            { runValidators: true, new: true }
+            { runValidators: true, returnDocument: 'after' }
         ).orFail(() => new NotFoundError('Нет товара по заданному id'))
         clearProductsCache()
         return res.send(product)

@@ -194,7 +194,7 @@ const updateCurrentUser = async (
         const updatedUser = await User.findByIdAndUpdate(
             userId,
             { name, email, phone },
-            { new: true, runValidators: true }
+            { returnDocument: 'after', runValidators: true }
         ).orFail(
             () =>
                 new NotFoundError(
