@@ -5,6 +5,7 @@ export default function serveStatic(baseDir: string) {
     return express.static(baseDir, {
         index: false,
         redirect: false,
+        maxAge: '1d',
         setHeaders: (res) => {
             // Не даёт выполниться скриптам внутри загруженных SVG
             res.setHeader(
