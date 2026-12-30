@@ -12,9 +12,9 @@ import { selectOrderByNumber } from '../../services/selector'
 import { ordersActions } from '../../services/slice/orders'
 import { getOrderByNumber } from '../../services/slice/orders/thunk'
 import { adapterOrderFromServer } from '../../utils/adapterOrderFromServer'
+import { sanitizeHtml } from '../../utils/sanitizeHtml'
 import { Preloader } from '../preloader'
 import styles from './admin.module.scss'
-import { sanitizeHtml } from '../../utils/sanitizeHtml'
 
 const ActionsButton = () => {
     const number = useParams().number || ''
@@ -125,7 +125,7 @@ export default function AdminOrderDetail() {
                 extraClass: styles.admin__gridRowFullWidth,
             },
         ],
-        [orderData]
+        [orderData, navigate]
     )
 
     if (!orderData) {
