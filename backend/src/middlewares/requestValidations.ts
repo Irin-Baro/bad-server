@@ -8,7 +8,10 @@ const number = () => Joi.number().min(0).empty('')
 const date = () => Joi.date().iso().empty('')
 
 const listQuery = {
-    page: Joi.number().integer().min(1),
+    page: Joi.number()
+        .integer()
+        .min(0)
+        .custom((value) => Math.max(value, 1)),
     limit: Joi.number()
         .integer()
         .min(1)
