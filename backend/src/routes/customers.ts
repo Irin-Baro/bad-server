@@ -6,15 +6,19 @@ import {
     updateCustomer,
 } from '../controllers/customers'
 import auth, { roleGuardMiddleware } from '../middlewares/auth'
+import {
+    validateCustomerBody,
+    validateCustomersQuery,
+} from '../middlewares/requestValidations'
 import { Role } from '../models/user'
 
 const customerRouter = Router()
 
 customerRouter.use(auth, roleGuardMiddleware(Role.Admin))
 
-customerRouter.get('/', getCustomers)
+customerRouter.get('/', validateCustomersQuery, getCustomers)
 customerRouter.get('/:id', getCustomerById)
-customerRouter.patch('/:id', updateCustomer)
+customerRouter.patch('/:id', validateCustomerBody, updateCustomer)
 customerRouter.delete('/:id', deleteCustomer)
 
 export default customerRouter
