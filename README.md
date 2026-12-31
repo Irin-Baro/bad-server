@@ -2,6 +2,8 @@
 
 Репозиторий: https://github.com/Irin-Baro/bad-server
 
+Автор: Ирина Баронская
+
 Стартер спринта 18. Для запуска нужен Docker с Compose.
 
 ## Запуск

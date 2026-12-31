@@ -7,27 +7,35 @@ import ConflictError from '../errors/conflict-error'
 import NotFoundError from '../errors/not-found-error'
 import Product from '../models/product'
 import movingFile from '../utils/movingFile'
+import { clearProductsCache, getCachedProducts } from '../utils/productsCache'
+
+const MAX_LIMIT = 50
 
 // GET /product
 const getProducts = async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const { page = 1, limit = 5 } = req.query
-        const options = {
-            skip: (Number(page) - 1) * Number(limit),
-            limit: Number(limit),
-        }
-        const products = await Product.find({}, null, options)
-        const totalProducts = await Product.countDocuments({})
-        const totalPages = Math.ceil(totalProducts / Number(limit))
-        return res.send({
-            items: products,
-            pagination: {
-                totalProducts,
-                totalPages,
-                currentPage: Number(page),
-                pageSize: Number(limit),
-            },
+        const page = Math.max(Math.trunc(Number(req.query.page)) || 1, 1)
+        const limit = Math.min(
+            Math.max(Math.trunc(Number(req.query.limit)) || 5, 1),
+            MAX_LIMIT
+        )
+        const result = await getCachedProducts(`${page}:${limit}`, async () => {
+            const products = await Product.find({}, null, {
+                skip: (page - 1) * limit,
+                limit,
+            })
+            const totalProducts = await Product.countDocuments({})
+            return {
+                items: products,
+                pagination: {
+                    totalProducts,
+                    totalPages: Math.ceil(totalProducts / limit),
+                    currentPage: page,
+                    pageSize: limit,
+                },
+            }
         })
+        return res.send(result)
     } catch (err) {
         return next(err)
     }
@@ -58,6 +66,7 @@ const createProduct = async (
             price,
             title,
         })
+        clearProductsCache()
         return res.status(constants.HTTP_STATUS_CREATED).send(product)
     } catch (error) {
         if (error instanceof MongooseError.ValidationError) {
@@ -101,8 +110,9 @@ const updateProduct = async (
                     image: req.body.image ? req.body.image : undefined,
                 },
             },
-            { runValidators: true, new: true }
+            { runValidators: true, returnDocument: 'after' }
         ).orFail(() => new NotFoundError('Нет товара по заданному id'))
+        clearProductsCache()
         return res.send(product)
     } catch (error) {
         if (error instanceof MongooseError.ValidationError) {
@@ -132,6 +142,7 @@ const deleteProduct = async (
         const product = await Product.findByIdAndDelete(productId).orFail(
             () => new NotFoundError('Нет товара по заданному id')
         )
+        clearProductsCache()
         return res.send(product)
     } catch (error) {
         if (error instanceof MongooseError.CastError) {
