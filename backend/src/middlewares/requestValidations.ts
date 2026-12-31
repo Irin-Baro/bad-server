@@ -2,7 +2,7 @@ import { Joi, celebrate } from 'celebrate'
 import { StatusType } from '../models/order'
 import { Role } from '../models/user'
 
-const MAX_LIMIT = 50
+const MAX_LIMIT = 10
 
 const number = () => Joi.number().min(0).empty('')
 const date = () => Joi.date().iso().empty('')
